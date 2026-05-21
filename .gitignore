@@ -1,0 +1,10 @@
+build/
+sdkconfig
+sdkconfig.old
+.vscode/
+*.swp
+managed_components/
+dependencies.lock
+host_sim/build/
+host_sim/*.exe
+host_sim/run_*
