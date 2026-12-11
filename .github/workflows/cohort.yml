@@ -1,0 +1,54 @@
+name: Cohort conformance and ESP32-C3
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    outputs:
+      examples: ${{ steps.examples.outputs.examples }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify host behavior and fixture digests
+        run: python3 host_sim/cohort_check.py --output "$RUNNER_TEMP/cohort-replay" --receipt "$RUNNER_TEMP/cohort-host.jsonl"
+      - name: Check compact G-counter radio frames
+        run: |
+          directory=components/cohort
+          cc -std=c99 -Wall -Wextra -Werror -I"$directory/include" -I"$directory/vendor/cjson" \
+            host_sim/cohort_g_counter_wire.c "$directory/values.c" "$directory/vendor/cjson/cJSON.c" \
+            "$directory/protocols/g_counter.c" -o "$RUNNER_TEMP/g-counter-wire"
+          "$RUNNER_TEMP/g-counter-wire"
+      - name: Compile the original C examples against host headers
+        working-directory: host_sim
+        run: make check
+      - name: Verify generated entry points
+        id: examples
+        run: |
+          python3 tools/generate_cohort_examples.py --check
+          echo "examples=$(python3 tools/generate_cohort_examples.py --matrix)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c-cohort-host-timing
+          path: ${{ runner.temp }}/cohort-host.jsonl
+
+  firmware:
+    needs: host
+    strategy:
+      fail-fast: false
+      matrix:
+        example: ${{ fromJSON(needs.host.outputs.examples) }}
+    name: firmware / ${{ matrix.example }}
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.4.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and link ESP32-C3
+        working-directory: examples/${{ matrix.example }}
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          idf.py -D IDF_TARGET=esp32c3 build
