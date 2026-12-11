@@ -1,0 +1,2 @@
+/fixtures/cohort/*.json text eol=lf
+/components/cohort/vendor/cjson/* whitespace=-blank-at-eof,-blank-at-eol

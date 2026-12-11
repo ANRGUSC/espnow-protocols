@@ -1,5 +1,9 @@
 # espnow-protocols
 
+The [15-example conformance cohort](docs/cohort/port.md) adds numbered
+ESP32-C3 projects 07 through 21 and a host replay command that exercises the
+same transitions against pinned PyWiSim fixtures.
+
 **A C/ESP-IDF port of the [PyWiSim](https://github.com/ANRGUSC/PyWiSim) minimalist
 wireless protocol API to ESP32-C3 boards using ESP-NOW.**
 
