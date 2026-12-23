@@ -109,4 +109,4 @@ Ported with [Claude Code](https://claude.ai/code).
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE) — same as the upstream PyWiSim.
+[BSD 3-Clause License](LICENSE).
